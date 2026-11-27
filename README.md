@@ -36,7 +36,7 @@
 flutter pub get
 flutter run
 ```
-Cần file `android/app/google-services.json` (không có trong repo). Nếu thiếu, app vẫn chạy nhưng chỉ hiện màn "Chưa cấu hình Firebase".
+File `android/app/google-services.json` đã có sẵn trong repo nên clone về là chạy được với Firebase của nhóm. Nếu muốn dùng project Firebase khác thì thay file này (xem mục Cấu hình Firebase).
 
 App tự đăng nhập lại nếu còn phiên cũ. Muốn mở lại từ màn Welcome thì xoá dữ liệu app trước:
 `adb shell pm clear com.medibook.medibook`
@@ -87,7 +87,7 @@ Script chỉ ghi đè các bản ghi mẫu (id bắt đầu bằng `seed_` / `de
 Ảnh đại diện lưu luôn trong Firestore (JPEG 256×256) vì Firebase Storage cần gói trả phí.
 
 ## Bảo mật
-- `google-services.json`, `.env`, keystore đã có trong `.gitignore`.
+- `.env`, keystore đã có trong `.gitignore`. File `google-services.json` được đưa lên repo để clone về chạy được ngay; file này chỉ chứa thông tin nhận diện project, dữ liệu được bảo vệ bằng Security Rules.
 - Mật khẩu do Firebase Auth quản lý, app không lưu mật khẩu.
 - Phân quyền viết trong `firestore.rules`:
   - Người dùng tự đăng ký chỉ được làm khách hàng, không sửa được vai trò và SĐT.
