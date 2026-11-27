@@ -99,16 +99,16 @@ void main() {
     expect(_slot(tester, 'd1', '0730'), AppStrings.slotPast);
     expect(_slot(tester, 'd1', '0800'), AppStrings.slotBooked); // đã qua nhưng có lịch
     expect(_slot(tester, 'd1', '0930'), AppStrings.slotPast);
-    expect(_slot(tester, 'd1', '1000'), AppStrings.slotFree); // lịch không gắn bác sĩ không chiếm
+    expect(_slot(tester, 'd1', '1000'), AppStrings.slotPast); // đã tới giờ, lịch không gắn bác sĩ không chiếm
     expect(_slot(tester, 'd1', '1030'), AppStrings.slotPending);
     expect(_slot(tester, 'd1', '1100'), AppStrings.slotFree); // lịch đã hủy không chiếm khung
     expect(find.byKey(const ValueKey('slot_d1_1330'), skipOffstage: false), findsNothing);
-    expect(_textOf(tester, 'free_d1'), AppStrings.freeOf(2, 8));
-    expect(_textOf(tester, 'free_d2'), AppStrings.freeOf(3, 8));
+    expect(_textOf(tester, 'free_d1'), AppStrings.freeOf(1, 8));
+    expect(_textOf(tester, 'free_d2'), AppStrings.freeOf(2, 8));
 
-    // Tổng hợp cả hai buổi của cả hai bác sĩ: 32 khung − 9 đã qua − 2 đã đặt − 1 chờ.
-    // (BS. An có 4 khung sáng đã qua vì khung 08:00 có lịch; BS. Bình có 5.)
-    expect(_textOf(tester, 'sum_free'), '20');
+    // Tổng hợp cả hai buổi của cả hai bác sĩ: 32 khung − 11 đã qua − 2 đã đặt − 1 chờ.
+    // (BS. An có 5 khung sáng đã qua vì khung 08:00 có lịch; BS. Bình có 6.)
+    expect(_textOf(tester, 'sum_free'), '18');
     expect(_textOf(tester, 'sum_pending'), '1');
     expect(_textOf(tester, 'sum_booked'), '2');
   });

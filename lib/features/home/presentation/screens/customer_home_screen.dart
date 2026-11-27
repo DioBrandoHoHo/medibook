@@ -20,6 +20,7 @@ import '../../../booking/presentation/screens/doctor_detail_screen.dart';
 import '../../../booking/presentation/widgets/doctor_card.dart';
 import '../../domain/customer_home_summary.dart';
 import '../widgets/staff_home_header.dart';
+import '../widgets/status_bar_cover.dart';
 
 /// Trang chủ của Customer.
 class CustomerHomeScreen extends StatelessWidget {
@@ -41,36 +42,38 @@ class CustomerHomeScreen extends StatelessWidget {
       backgroundColor: AppColors.surface,
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
-        child: ListView(
-          key: const ValueKey('customer_home_list'),
-          padding: EdgeInsets.zero,
-          children: [
-            StaffHomeHeader(
-              staffName: user?.fullName ?? '',
-              avatar: user?.avatar ?? '',
-              wish: AppStrings.customerWish,
-              onAvatarTap: () =>
-                  nav.selectTab(CustomerNavController.profileTab),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ..._appointmentSection(appointments, doctors, nav, now),
-                  const SizedBox(height: 22),
-                  ..._doctorSection(
-                    context,
-                    appointments,
-                    doctors,
-                    busy,
-                    nav,
-                    now,
-                  ),
-                ],
+        child: StatusBarCover(
+          child: ListView(
+            key: const ValueKey('customer_home_list'),
+            padding: EdgeInsets.zero,
+            children: [
+              StaffHomeHeader(
+                staffName: user?.fullName ?? '',
+                avatar: user?.avatar ?? '',
+                wish: AppStrings.customerWish,
+                onAvatarTap: () =>
+                    nav.selectTab(CustomerNavController.profileTab),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ..._appointmentSection(appointments, doctors, nav, now),
+                    const SizedBox(height: 22),
+                    ..._doctorSection(
+                      context,
+                      appointments,
+                      doctors,
+                      busy,
+                      nav,
+                      now,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

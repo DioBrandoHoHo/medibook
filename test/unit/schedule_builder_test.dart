@@ -64,15 +64,15 @@ void main() {
           now: now ?? _now,
         );
 
-    test('không có lịch: khung đã kết thúc -> Đã qua, còn lại -> Trống', () {
-      // 10:00: các khung tới 09:30–10:00 đã kết thúc; 10:00–10:30 đang diễn ra vẫn là Trống.
+    test('không có lịch: khung đã bắt đầu -> Đã qua, còn lại -> Trống', () {
+      // 10:00: khung 10:00 đã tới giờ nên cũng là Đã qua (giống phía khách hàng).
       expect(_states(morning(const [])), [
         SlotState.past, // 07:30
         SlotState.past, // 08:00
         SlotState.past, // 08:30
         SlotState.past, // 09:00
         SlotState.past, // 09:30
-        SlotState.free, // 10:00
+        SlotState.past, // 10:00
         SlotState.free, // 10:30
         SlotState.free, // 11:00
       ]);
@@ -170,12 +170,12 @@ void main() {
       final summary =
           summarizeDay(doctors: doctors, day: _today, appointments: appointments, now: _now);
 
-      // 2 bác sĩ × 16 khung = 32. Buổi sáng mỗi người có 5 khung đã qua.
+      // 2 bác sĩ × 16 khung = 32. BS. An có 5 khung sáng đã qua (10:00 có lịch), BS. Bình có 6.
       expect(summary.total, 32);
       expect(summary.booked, 2);
       expect(summary.pending, 1);
-      expect(summary.past, 10);
-      expect(summary.free, 32 - 2 - 1 - 10);
+      expect(summary.past, 11);
+      expect(summary.free, 32 - 2 - 1 - 11);
 
       // Khớp với từng lưới.
       var free = 0;

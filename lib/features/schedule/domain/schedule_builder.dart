@@ -30,7 +30,7 @@ TimeSlot _slotAt(DateTime start, List<Appointment> mine, DateTime now) {
     return TimeSlot(
       start: start,
       end: end,
-      state: end.isAfter(now) ? SlotState.free : SlotState.past,
+      state: start.isAfter(now) ? SlotState.free : SlotState.past,
     );
   }
   final shown = overlapping.firstWhere(

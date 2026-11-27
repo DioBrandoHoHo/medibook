@@ -355,6 +355,11 @@ void main() {
       expect(_textOf(tester, 'next_doctor'), 'BS. Nguyễn Văn An');
       expect(_textOf(tester, 'next_time'), '14:00 – 14:30');
       expect(_textOf(tester, 'cstat_pending'), '1');
+
+      // Thông báo thành công tự tắt, không đi theo sang tab khác.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.bookedDone), findsNothing);
     });
 
     testWidgets('khung của mình hiện "Của bạn"; người khác đặt mất khung đang chọn -> bỏ chọn; '

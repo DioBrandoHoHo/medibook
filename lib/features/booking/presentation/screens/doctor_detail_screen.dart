@@ -337,6 +337,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
       ..showSnackBar(
         SnackBar(
           content: const Text(AppStrings.bookedDone),
+          persist: false,
           action: widget.onViewAppointments == null
               ? null
               : SnackBarAction(
