@@ -413,4 +413,35 @@ abstract final class AppStrings {
   static const firebaseSetupBody =
       'Hãy đặt file google-services.json vào thư mục android/app/ rồi chạy lại ứng dụng. '
       'Xem hướng dẫn trong README.md.';
+
+  // Trợ lý MediBook (chatbot AI)
+  static const chatTitle = 'Trợ lý MediBook';
+  static const chatEntrySubtitle = 'Hỏi về đặt / hủy lịch, chuyên khoa, cách dùng app';
+  static const chatGreeting =
+      'Xin chào! Mình là Trợ lý MediBook. Mình có thể giải đáp cách dùng app, quy định đặt / hủy '
+      'lịch, giờ làm việc, chuyên khoa và bác sĩ của phòng khám, hoặc gợi ý nên khám chuyên khoa '
+      'nào theo triệu chứng.';
+  static const chatSuggestCancel = 'Hủy lịch thế nào?';
+  static const chatSuggestSymptom = 'Tôi bị đau họng nên khám khoa nào?';
+  static const chatSuggestHours = 'Phòng khám làm việc mấy giờ?';
+  static const chatSuggestBook = 'Đặt lịch khám như thế nào?';
+  static const chatDemoBanner = 'Chế độ demo – câu trả lời mẫu, không dùng AI thật';
+  static const chatInputHint = 'Nhập câu hỏi…';
+  static const chatSend = 'Gửi';
+  static const chatDisclaimer = 'Trợ lý chỉ hỗ trợ thông tin, không thay thế tư vấn của bác sĩ.';
+  static const chatClear = 'Xóa cuộc trò chuyện';
+  static const chatClearConfirm = 'Xóa toàn bộ cuộc trò chuyện trên máy này?';
+  static const chatClearOk = 'Xóa';
+  static const chatCancel = 'Hủy';
+  static const chatRetry = 'Thử lại';
+  static const chatInterrupted = '(bị gián đoạn)';
+  static const chatErrEmpty = 'Vui lòng nhập câu hỏi';
+  static String chatErrTooLong(int max) => 'Câu hỏi tối đa $max ký tự';
+  static const chatErrNetwork = 'Không kết nối được trợ lý. Kiểm tra mạng rồi thử lại.';
+  static const chatErrTimeout = 'Trợ lý phản hồi quá lâu. Vui lòng thử lại.';
+  static String chatErrLimit(int? limit) => limit == null
+      ? 'Bạn đã dùng hết lượt hỏi hôm nay.'
+      : 'Bạn đã dùng hết $limit lượt hỏi hôm nay.';
+  static const chatErrSession = 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.';
+  static const chatErrUnavailable = 'Trợ lý đang gặp sự cố, thử lại sau.';
 }
