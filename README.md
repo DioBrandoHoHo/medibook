@@ -142,5 +142,5 @@ Xem [docs/architecture.md](docs/architecture.md).
 Dự án có dùng Claude Code (Anthropic) để hỗ trợ phân tích yêu cầu, gợi ý cấu trúc project và sinh một phần mã. Các thay đổi đều được kiểm tra lại bằng `flutter analyze` và `flutter test`.
 
 - Chức năng Trợ lý MediBook (app `lib/features/assistant/` + máy chủ `server/`) được Claude Code triển khai theo kế hoạch của nhóm, từng giai đoạn có commit riêng trên nhánh `feature/ai-chat`.
-- Các hội thoại quan trọng với AI được lưu trong [docs/ai/](docs/ai/); nhật ký thay đổi ở `CHANGELOG_AI.md`.
+- Các hội thoại quan trọng với AI và các quyết định khi triển khai được lưu trong [docs/ai/](docs/ai/).
 - Chatbot trong app dùng Gemini qua máy chủ riêng giữ khoá (không có khoá trong app), có chế độ demo khi chưa có khoá / chưa chạy máy chủ.
