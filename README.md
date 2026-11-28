@@ -16,6 +16,7 @@
 - Đặt lịch: lọc theo giờ mong muốn, chuyên khoa, tên bác sĩ; chọn khung 30 phút (đặt trước tối đa 180 ngày)
 - Lịch hẹn: Sắp tới / Đã qua / Đã hủy; hủy lịch (lịch đã xác nhận phải hủy trước giờ khám ít nhất 2 giờ)
 - Thông báo khi lịch được xác nhận / từ chối và nhắc trước giờ khám
+- Trợ lý MediBook (chatbot AI): hỏi cách dùng app, quy định đặt / hủy lịch, giờ làm việc, chuyên khoa; gợi ý nên khám khoa nào theo triệu chứng (không chẩn đoán)
 
 **Nhân viên**
 - Tổng quan: số liệu hôm nay, lịch cần xử lý, lịch sắp diễn ra, thông báo
@@ -29,7 +30,8 @@
 | Backend | Firebase Authentication + Cloud Firestore |
 | State management | provider |
 | Điều hướng | go_router |
-| Khác | image_picker, image, flutter_local_notifications, shared_preferences |
+| Khác | image_picker, image, flutter_local_notifications, shared_preferences, http |
+| Chatbot AI | Máy chủ riêng FastAPI (`server/`) + Gemini, trả lời dạng SSE |
 
 ## Chạy project
 ```bash
@@ -46,6 +48,33 @@ Có thể xem giao diện không cần Firebase (dữ liệu giả trong bộ nh
 flutter run -t test/demo/main_demo.dart
 flutter run -t test/demo/main_demo.dart --dart-define=CUSTOMER=true   # vào thẳng phía khách hàng
 ```
+
+## Chatbot AI (Trợ lý MediBook)
+Khách hàng bấm thẻ **Trợ lý MediBook** ở Trang chủ để mở khung chat. Câu trả lời hiện dần (streaming), có câu hỏi gợi ý, nút Thử lại khi lỗi và nút Xóa cuộc trò chuyện.
+
+```
+App ──HTTPS + Firebase ID token──► server/ (FastAPI) ──► Gemini
+     ◄──────── SSE: data: {"delta": "..."} ──────────┘
+```
+
+- **Khoá API chỉ nằm ở máy chủ** (`server/.env`, đã gitignore). App và APK chỉ chứa URL máy chủ, không có khoá.
+- **Chế độ demo** (mặc định): chạy `flutter run` bình thường, không truyền `CHAT_SERVER_URL` → app trả lời mẫu theo từ khoá, không cần mạng, không cần khoá. Màn chat hiện băng "Chế độ demo".
+- **Chạy với máy chủ thật**:
+  ```bash
+  cd server && pip install -r requirements.txt && uvicorn main:app --host 0.0.0.0 --port 8000
+  flutter run --dart-define=CHAT_SERVER_URL=http://<IP-laptop>:8000
+  ```
+  Máy chủ chưa có `GEMINI_API_KEY` cũng tự trả câu trả lời mẫu. Chi tiết cấu hình: [server/README.md](server/README.md).
+  `http://` (cleartext) chỉ được phép ở bản debug; bản thật dùng `https://`.
+- **Giới hạn**: máy chủ cho mỗi tài khoản 30 câu hỏi / ngày và 5 câu / phút; câu hỏi tối đa 500 ký tự.
+- **An toàn**: máy chủ luôn chèn system prompt (`server/prompt.py`): không chẩn đoán, không kê đơn, dấu hiệu khẩn cấp thì khuyên gọi 115, không bịa bác sĩ / chuyên khoa. App luôn hiện dòng "Trợ lý chỉ hỗ trợ thông tin, không thay thế tư vấn của bác sĩ."
+
+### Dữ liệu chat lưu ở đâu
+| Dữ liệu | Nơi lưu |
+|---|---|
+| Lịch sử hội thoại (tối đa 50 tin) | Chỉ trên điện thoại – `shared_preferences`, khoá `chat_history_<uid>`, mỗi tài khoản một bản. Không lưu lên Firestore |
+| Gửi lên máy chủ mỗi câu hỏi | Tối đa 10 tin gần nhất + danh sách chuyên khoa và tên bác sĩ. **Không** gửi tên, SĐT, lịch hẹn của khách |
+| Máy chủ | Không lưu nội dung hội thoại, không ghi nội dung vào log; chỉ đếm số lượt theo uid trong bộ nhớ |
 
 ## Cấu hình Firebase
 1. Tạo project trên [Firebase Console](https://console.firebase.google.com).
@@ -89,6 +118,7 @@ Script chỉ ghi đè các bản ghi mẫu (id bắt đầu bằng `seed_` / `de
 ## Bảo mật
 - `.env`, keystore đã có trong `.gitignore`. File `google-services.json` được đưa lên repo để clone về chạy được ngay; file này chỉ chứa thông tin nhận diện project, dữ liệu được bảo vệ bằng Security Rules.
 - Mật khẩu do Firebase Auth quản lý, app không lưu mật khẩu.
+- Khoá Gemini và file service account của máy chủ chatbot chỉ nằm trong `server/` và đã có trong `.gitignore` (`server/.env`, `server/*service-account*.json`).
 - Phân quyền viết trong `firestore.rules`:
   - Người dùng tự đăng ký chỉ được làm khách hàng, không sửa được vai trò và SĐT.
   - Khách hàng chỉ đọc / tạo / hủy lịch của mình; nhân viên chỉ được xác nhận hoặc từ chối lịch đang chờ.
@@ -103,9 +133,14 @@ flutter test
 - `test/unit/` – logic thuần Dart (validate, phân quyền route, tính số liệu, lọc lịch, khung giờ, hủy lịch, ảnh đại diện, thông báo...)
 - `test/widget/` – các màn hình và luồng chính của cả hai vai trò
 - `test/mocks/` – repository giả thay cho Firebase khi test
+- Máy chủ chatbot: `cd server && pip install -r requirements-dev.txt && pytest -q`
 
 ## Kiến trúc
 Xem [docs/architecture.md](docs/architecture.md).
 
 ## Sử dụng AI
 Dự án có dùng Claude Code (Anthropic) để hỗ trợ phân tích yêu cầu, gợi ý cấu trúc project và sinh một phần mã. Các thay đổi đều được kiểm tra lại bằng `flutter analyze` và `flutter test`.
+
+- Chức năng Trợ lý MediBook (app `lib/features/assistant/` + máy chủ `server/`) được Claude Code triển khai theo kế hoạch của nhóm, từng giai đoạn có commit riêng trên nhánh `feature/ai-chat`.
+- Các hội thoại quan trọng với AI được lưu trong [docs/ai/](docs/ai/); nhật ký thay đổi ở `CHANGELOG_AI.md`.
+- Chatbot trong app dùng Gemini qua máy chủ riêng giữ khoá (không có khoá trong app), có chế độ demo khi chưa có khoá / chưa chạy máy chủ.
