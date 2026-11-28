@@ -193,10 +193,17 @@ class ChatController extends ChangeNotifier {
     final info = describeChatError(error);
     _errorMessage = info.message;
     _canRetry = info.canRetry;
-    _update(
-      id,
-      (m) => m.copyWith(status: ChatMessageStatus.error, interrupted: m.text.isNotEmpty),
-    );
+    final reply = _messages.where((m) => m.id == id).firstOrNull;
+    if (reply != null && reply.text.isEmpty) {
+      // Chưa nhận chữ nào -> bỏ bong bóng trả lời rỗng, chỉ hiện dòng lỗi + Thử lại.
+      _messages = List.unmodifiable(_messages.where((m) => m.id != id));
+      _notify();
+    } else {
+      _update(
+        id,
+        (m) => m.copyWith(status: ChatMessageStatus.error, interrupted: m.text.isNotEmpty),
+      );
+    }
     _save();
   }
 

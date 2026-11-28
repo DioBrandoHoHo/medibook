@@ -60,6 +60,8 @@ lib/firebase_options.dart
 # --- MediBook: tài liệu lập kế hoạch, ghi chép AI, file cục bộ (không đưa lên Git) ---
 /*.txt
 /CHANGLOG_AI.md
+/CHANGELOG_AI.md
+/KE_HOACH_*.md
 /HUONG_DAN_DEMO.md
 /docs/CHANGELOG_AI.md
 /docs/assets_src/

@@ -151,7 +151,21 @@ void main() {
     await repo.last.close();
     await _flush();
     expect(c.errorMessage, AppStrings.chatErrUnavailable);
-    expect(c.messages.last.status, ChatMessageStatus.error);
+    // Không để lại bong bóng trả lời rỗng; tin cuối là câu hỏi để Thử lại.
+    expect(c.messages, hasLength(1));
+    expect(c.messages.last.isUser, isTrue);
+    expect(c.retry(), isTrue);
+    expect(repo.calls, hasLength(2));
+  });
+
+  test('mất mạng trước khi có chữ -> không có bong bóng rỗng, Thử lại được', () async {
+    c.send('xin chào');
+    repo.last.addError(const NetworkFailure());
+    await _flush();
+    expect(c.messages.map((m) => m.isUser), [true]);
+    expect(c.errorMessage, AppStrings.chatErrNetwork);
+    expect(c.canRetry, isTrue);
+    expect(store.data['u1']!.single.text, 'xin chào');
   });
 
   test('clear() xoá tin và lịch sử của đúng uid', () async {

@@ -39,6 +39,9 @@ class HttpChatRepository implements ChatRepository {
     final String? token;
     try {
       token = await idToken();
+    } on FirebaseAuthException catch (e) {
+      // Token hết hạn cần làm mới nhưng điện thoại mất mạng -> báo mất mạng, không phải hết phiên.
+      throw e.code == 'network-request-failed' ? const NetworkFailure() : const ChatSessionFailure();
     } catch (_) {
       throw const ChatSessionFailure();
     }

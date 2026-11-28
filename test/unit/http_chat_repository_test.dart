@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -94,6 +95,18 @@ void main() {
   test('chưa đăng nhập (không có token) -> phiên hết hạn', () async {
     final stream = _repo(_client([]), token: null).send(history: _history, context: _ctx);
     await expectLater(stream, emitsError(isA<ChatSessionFailure>()));
+  });
+
+  test('mất mạng khi làm mới token -> NetworkFailure (không báo hết phiên)', () async {
+    final repo = HttpChatRepository(
+      baseUrl: 'https://chat.example.com',
+      client: _client([]),
+      idToken: () async => throw FirebaseAuthException(code: 'network-request-failed'),
+    );
+    await expectLater(
+      repo.send(history: _history, context: _ctx),
+      emitsError(isA<NetworkFailure>()),
+    );
   });
 
   test('401 -> ChatSessionFailure', () async {
