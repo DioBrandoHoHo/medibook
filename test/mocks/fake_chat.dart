@@ -23,7 +23,8 @@ class FakeChatRepository implements ChatRepository {
   @override
   Stream<String> send({required List<ChatMessage> history, required ChatContext context}) {
     calls.add((history: history, context: context));
-    final c = StreamController<String>();
+    // sync: true -> chữ / lỗi tới controller ngay khi test đẩy vào (không chờ microtask).
+    final c = StreamController<String>(sync: true);
     streams.add(c);
     return c.stream;
   }

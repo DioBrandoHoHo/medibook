@@ -36,6 +36,7 @@ class ChatController extends ChangeNotifier {
   String? _errorMessage;
   bool _canRetry = false;
   StreamSubscription<String>? _subscription;
+  Timer? _timer;
   bool _disposed = false;
   int _seq = 0;
 
@@ -97,9 +98,11 @@ class ChatController extends ChangeNotifier {
 
   /// Xoá cuộc trò chuyện của tài khoản hiện tại.
   Future<void> clear() async {
-    await _subscription?.cancel();
+    _timer?.cancel();
+    final sub = _subscription;
     _subscription = null;
     _isSending = false;
+    unawaited(sub?.cancel());
     _messages = const [];
     _errorMessage = null;
     _notify();
@@ -135,14 +138,28 @@ class ChatController extends ChangeNotifier {
       _fail(reply.id, e);
       return;
     }
-    _subscription = stream
-        .timeout(timeout, onTimeout: (sink) => sink.addError(const ChatTimeoutFailure()))
-        .listen(
-          (chunk) => _update(reply.id, (m) => m.copyWith(text: m.text + chunk)),
-          onError: (Object e) => _fail(reply.id, e),
-          onDone: () => _finish(reply.id),
-          cancelOnError: true,
-        );
+    _restartTimer(reply.id);
+    _subscription = stream.listen(
+      (chunk) {
+        _restartTimer(reply.id);
+        _update(reply.id, (m) => m.copyWith(text: m.text + chunk));
+      },
+      onError: (Object e) {
+        _subscription?.cancel();
+        _fail(reply.id, e);
+      },
+      onDone: () => _finish(reply.id),
+      cancelOnError: true,
+    );
+  }
+
+  /// Đếm lại thời gian chờ đoạn chữ tiếp theo.
+  void _restartTimer(String id) {
+    _timer?.cancel();
+    _timer = Timer(timeout, () {
+      _subscription?.cancel();
+      _fail(id, const ChatTimeoutFailure());
+    });
   }
 
   void _update(String id, ChatMessage Function(ChatMessage) change) {
@@ -155,6 +172,7 @@ class ChatController extends ChangeNotifier {
 
   void _finish(String id) {
     if (_disposed) return;
+    _timer?.cancel();
     _subscription = null;
     _isSending = false;
     final reply = _messages.where((m) => m.id == id).firstOrNull;
@@ -169,6 +187,7 @@ class ChatController extends ChangeNotifier {
 
   void _fail(String id, Object error) {
     if (_disposed) return;
+    _timer?.cancel();
     _subscription = null;
     _isSending = false;
     final info = describeChatError(error);
@@ -200,6 +219,7 @@ class ChatController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _timer?.cancel();
     _subscription?.cancel();
     _subscription = null;
     super.dispose();
