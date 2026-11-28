@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Trợ lý MediBook: CHỈ bản debug được gọi máy chủ http:// trong mạng LAN khi demo. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>
