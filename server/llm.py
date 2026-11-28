@@ -75,7 +75,7 @@ class DemoLLM:
 class GeminiLLM:
     mode = "live"
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash", fallback: LLM | None = None):
+    def __init__(self, api_key: str, model: str = "gemini-3.5-flash-lite", fallback: LLM | None = None):
         from google import genai
 
         self._client = genai.Client(api_key=api_key)

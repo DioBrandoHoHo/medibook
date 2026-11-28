@@ -74,7 +74,7 @@ def create_app(llm: LLM | None = None, verifier: FirebaseVerifier | None = None,
                               int(os.environ.get("MINUTE_LIMIT", "5")))
     if llm is None:
         llm = create_llm(os.environ.get("GEMINI_API_KEY", "").strip(),
-                         os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
+                         os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"))
     log.info("Trợ lý MediBook khởi động – chế độ %s", llm.mode)
 
     app = FastAPI(title="MediBook Assistant", docs_url=None, redoc_url=None)
