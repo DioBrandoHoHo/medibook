@@ -6,6 +6,9 @@ import '../core/constants/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../features/appointments/domain/repositories/appointment_repository.dart';
 import '../features/appointments/presentation/controllers/appointments_controller.dart';
+import '../features/assistant/data/chat_history_store.dart';
+import '../features/assistant/data/chat_setup.dart';
+import '../features/assistant/domain/repositories/chat_repository.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/presentation/controllers/auth_controller.dart';
 import '../features/booking/domain/repositories/doctor_repository.dart';
@@ -33,6 +36,8 @@ class MediBookApp extends StatefulWidget {
     this.avatarPicker,
     this.localNotifications,
     this.alertStore,
+    this.chatRepository,
+    this.chatHistoryStore,
   });
 
   final AuthRepository authRepository;
@@ -50,6 +55,10 @@ class MediBookApp extends StatefulWidget {
   /// Thông báo / nhắc lịch của khách hàng.
   final LocalNotifications? localNotifications;
   final AlertStore? alertStore;
+
+  /// Trợ lý MediBook. Không truyền -> có CHAT_SERVER_URL thì dùng máy chủ, không thì demo.
+  final ChatRepository? chatRepository;
+  final ChatHistoryStore? chatHistoryStore;
 
   @override
   State<MediBookApp> createState() => _MediBookAppState();
@@ -73,6 +82,10 @@ class _MediBookAppState extends State<MediBookApp> {
     widget.localNotifications ?? PluginLocalNotifications(),
     widget.alertStore ?? PrefsAlertStore(),
   );
+  late final ChatRepository _chatRepository =
+      widget.chatRepository ?? createDefaultChatRepository();
+  late final ChatHistoryStore _chatHistoryStore =
+      widget.chatHistoryStore ?? PrefsChatHistoryStore();
 
   @override
   void dispose() {
@@ -96,6 +109,8 @@ class _MediBookAppState extends State<MediBookApp> {
         Provider<NotificationRepository>.value(value: widget.notificationRepository),
         Provider<DoctorRepository>.value(value: widget.doctorRepository),
         Provider<AvatarPicker>.value(value: _avatarPicker),
+        Provider<ChatRepository>.value(value: _chatRepository),
+        Provider<ChatHistoryStore>.value(value: _chatHistoryStore),
         ChangeNotifierProvider<AuthController>.value(value: _auth),
         ChangeNotifierProvider<AppointmentsController>.value(value: _appointments),
         ChangeNotifierProvider<NotificationsController>.value(value: _notifications),

@@ -12,6 +12,7 @@ import '../../../appointments/domain/entities/appointment_status.dart';
 import '../../../appointments/presentation/controllers/appointments_controller.dart';
 import '../../../appointments/presentation/screens/customer_appointment_detail_screen.dart';
 import '../../../appointments/presentation/widgets/status_chip.dart';
+import '../../../assistant/presentation/widgets/assistant_entry_card.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../booking/domain/availability.dart';
 import '../../../booking/presentation/controllers/busy_slots_controller.dart';
@@ -60,6 +61,8 @@ class CustomerHomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ..._appointmentSection(appointments, doctors, nav, now),
+                    const SizedBox(height: 16),
+                    const AssistantEntryCard(),
                     const SizedBox(height: 22),
                     ..._doctorSection(
                       context,
