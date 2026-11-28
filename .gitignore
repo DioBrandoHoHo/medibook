@@ -62,6 +62,12 @@ lib/firebase_options.dart
 /CHANGLOG_AI.md
 /HUONG_DAN_DEMO.md
 /docs/CHANGELOG_AI.md
-/docs/ai/
 /docs/assets_src/
 /.vscode/
+
+# --- MediBook: máy chủ Trợ lý (khoá API, service account) ---
+server/.env
+server/*service-account*.json
+server/__pycache__/
+server/.venv/
+server/.pytest_cache/
