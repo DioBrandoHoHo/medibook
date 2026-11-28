@@ -121,3 +121,50 @@ def test_rate_limiter_sang_ngay_moi():
         limiter.check("u")
     t[0] = 120
     limiter.check("u")  # ngày mới
+
+
+# ---------------------------------------------------------------- xác thực bằng mã dự án (cách b)
+
+def test_doc_ma_du_an_tu_google_services():
+    from auth import project_id_from_google_services
+    assert project_id_from_google_services() == "medibook-btl"
+
+
+def test_xac_thuc_bang_ma_du_an(monkeypatch):
+    from google.oauth2 import id_token
+
+    from auth import FirebaseVerifier
+
+    seen = {}
+
+    def fake_verify(token, request, audience=None, clock_skew_in_seconds=0):
+        seen["audience"] = audience
+        if token == "real-token":
+            return {"sub": "uid-123", "iss": f"https://securetoken.google.com/{audience}"}
+        raise ValueError("Wrong issuer / bad signature")
+
+    monkeypatch.setattr(id_token, "verify_firebase_token", fake_verify)
+    v = FirebaseVerifier(None, project_id="medibook-btl")
+    assert v.method == "project-id"
+    assert v.verify("Bearer real-token") == "uid-123"
+    assert seen["audience"] == "medibook-btl"
+    with pytest.raises(AuthError):
+        v.verify("Bearer forged-token")
+    with pytest.raises(AuthError):
+        v.verify("Bearer dev-abc")  # DEV_AUTH tắt -> không nhận token dev
+
+
+def test_token_rac_bi_tu_choi_that():
+    """Gọi thật thư viện google-auth (không giả lập): token không đúng định dạng -> 401."""
+    from auth import FirebaseVerifier
+    v = FirebaseVerifier(None, project_id="medibook-btl")
+    with pytest.raises(AuthError):
+        v.verify("Bearer abc.def.ghi")
+
+
+def test_khong_cau_hinh_gi_thi_tu_choi():
+    from auth import FirebaseVerifier
+    v = FirebaseVerifier(None, project_id=None)
+    assert not v.ready
+    with pytest.raises(AuthError):
+        v.verify("Bearer anything")

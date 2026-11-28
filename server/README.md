@@ -3,7 +3,7 @@
 Máy chủ riêng giữ **khoá API** của LLM. App chỉ biết URL máy chủ, không bao giờ chứa khoá.
 
 ```
-App ──HTTPS + Firebase ID token──► POST /chat ──► 1. xác thực token (firebase-admin)
+App ──HTTPS + Firebase ID token──► POST /chat ──► 1. xác thực Firebase ID token
                                               2. giới hạn lượt theo uid (30/ngày, 5/phút)
                                               3. kiểm tra body (≤ 10 tin, ≤ 500 ký tự)
                                               4. system prompt (prompt.py) + ngữ cảnh phòng khám
@@ -18,14 +18,16 @@ python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 copy .env.example .env            # macOS/Linux: cp .env.example .env
-# điền GEMINI_API_KEY (để trống = chế độ demo) và FIREBASE_CREDENTIALS
+# điền GEMINI_API_KEY (để trống = chế độ demo)
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 - `GEMINI_API_KEY`: lấy ở Google AI Studio. **Để trống** -> máy chủ trả câu trả lời mẫu (chế độ demo).
-- `FIREBASE_CREDENTIALS`: file service account (Firebase Console > Project settings > Service accounts >
-  Generate new private key), đặt trong `server/` với tên có chữ `service-account`, ví dụ
-  `service-account.json`. File này đã nằm trong `.gitignore`.
+- Xác thực token đăng nhập: **mặc định không cần cấu hình**. Máy chủ đọc mã dự án (`medibook-btl`) từ
+  `android/app/google-services.json` (hoặc `FIREBASE_PROJECT_ID`) và kiểm chữ ký token bằng khoá **công khai**
+  của Google, cùng hạn dùng, dự án, người phát hành. Không phải giữ file bí mật nào ngoài khoá Gemini.
+- `FIREBASE_CREDENTIALS` (tuỳ chọn): file service account, chỉ cần nếu muốn chặn cả token đã bị thu hồi.
+  Đặt trong `server/` với tên có chữ `service-account` (đã nằm trong `.gitignore`).
 - `DAILY_LIMIT`, `MINUTE_LIMIT`: số câu hỏi tối đa mỗi uid / ngày và / phút.
 - `DEV_AUTH=1`: **chỉ dùng trên máy mình** để thử bằng curl với token `dev-<uid>`. Không bật khi deploy.
 

@@ -19,7 +19,7 @@ from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from auth import AuthError, FirebaseVerifier
+from auth import AuthError, FirebaseVerifier, project_id_from_google_services
 from llm import LLM, create_llm
 from prompt import system_instruction
 from rate_limit import RateLimited, RateLimiter
@@ -67,7 +67,8 @@ def create_app(llm: LLM | None = None, verifier: FirebaseVerifier | None = None,
         cred = os.environ.get("FIREBASE_CREDENTIALS", "")
         if cred and not os.path.isabs(cred):
             cred = str(HERE / cred)
-        verifier = FirebaseVerifier(cred, dev_auth=os.environ.get("DEV_AUTH") == "1")
+        project_id = os.environ.get("FIREBASE_PROJECT_ID", "").strip() or project_id_from_google_services()
+        verifier = FirebaseVerifier(cred, dev_auth=os.environ.get("DEV_AUTH") == "1", project_id=project_id)
     if limiter is None:
         limiter = RateLimiter(int(os.environ.get("DAILY_LIMIT", "30")),
                               int(os.environ.get("MINUTE_LIMIT", "5")))
